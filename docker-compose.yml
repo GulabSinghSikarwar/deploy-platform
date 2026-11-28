@@ -1,0 +1,107 @@
+# Services are empty folders for now. Add a Dockerfile in each service folder,
+# then uncomment the matching block below. Infra (postgres, redis) works right away:
+#   docker compose up -d postgres redis
+# Cloudflare R2 is a managed cloud service, so it is NOT a container.
+# Services reach it through the R2_* variables in .env.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - platform
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - platform
+
+  # ---------------- App services (enable once each has a Dockerfile) ----------------
+
+  # api:
+  #   build: ./services/api
+  #   env_file: .env
+  #   ports:
+  #     - "${API_PORT}:3000"
+  #   depends_on:
+  #     postgres:
+  #       condition: service_healthy
+  #     redis:
+  #       condition: service_healthy
+  #   networks:
+  #     - platform
+
+  # build-worker:
+  #   build: ./services/build-worker
+  #   env_file: .env
+  #   depends_on:
+  #     postgres:
+  #       condition: service_healthy
+  #     redis:
+  #       condition: service_healthy
+  #   # Needs a way to run isolated builds. Options: Docker socket (dev only!),
+  #   # rootless Docker, or Kubernetes Jobs later. Never expose the socket in production.
+  #   # volumes:
+  #   #   - /var/run/docker.sock:/var/run/docker.sock
+  #   networks:
+  #     - platform
+
+  # request-handler:
+  #   build: ./services/request-handler
+  #   env_file: .env
+  #   ports:
+  #     - "${REQUEST_HANDLER_PORT}:3001"
+  #   networks:
+  #     - platform
+
+  # log-streamer:
+  #   build: ./services/log-streamer
+  #   env_file: .env
+  #   ports:
+  #     - "${LOG_STREAMER_PORT}:3002"
+  #   depends_on:
+  #     redis:
+  #       condition: service_healthy
+  #   networks:
+  #     - platform
+
+  # dashboard:
+  #   build: ./services/dashboard
+  #   ports:
+  #     - "${DASHBOARD_PORT}:5173"
+  #   depends_on:
+  #     - api
+  #   networks:
+  #     - platform
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  platform:
+    driver: bridge
