@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: deploy-platform
+  labels:
+    app.kubernetes.io/part-of: deploy-platform
+---
+# Untrusted user builds run here, isolated from platform services.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: deploy-builds
+  labels:
+    app.kubernetes.io/part-of: deploy-platform
+    pod-security.kubernetes.io/enforce: restricted

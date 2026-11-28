@@ -1,0 +1,30 @@
+# Build worker: consumes BullMQ jobs and creates a Kubernetes Job per build
+# in the deploy-builds namespace (see 30-rbac.yaml and build-job-template.yaml).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: build-worker
+  namespace: deploy-platform
+spec:
+  replicas: 1                 # autoscaled by KEDA (see 50-keda-build-worker.yaml)
+  selector:
+    matchLabels:
+      app: build-worker
+  template:
+    metadata:
+      labels:
+        app: build-worker
+    spec:
+      serviceAccountName: build-worker
+      containers:
+        - name: build-worker
+          image: ghcr.io/your-org/deploy-build-worker:latest   # replace with your registry image
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef:
+                name: platform-config
+            - secretRef:
+                name: platform-secrets
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 512Mi }

@@ -1,0 +1,22 @@
+# All deployed user sites: <id>.example.com -> request-handler
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: user-sites
+  namespace: deploy-platform
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-dns-prod
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - "*.example.com"
+      secretName: wildcard-tls
+  rules:
+    - host: "*.example.com"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service: { name: request-handler, port: { number: 3001 } }

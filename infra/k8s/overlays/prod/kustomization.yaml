@@ -1,0 +1,29 @@
+# Production. Edit the domain, registry, and image tags below.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+images:
+  - { name: ghcr.io/your-org/deploy-api, newTag: v0.1.0 }
+  - { name: ghcr.io/your-org/deploy-build-worker, newTag: v0.1.0 }
+  - { name: ghcr.io/your-org/deploy-request-handler, newTag: v0.1.0 }
+  - { name: ghcr.io/your-org/deploy-log-streamer, newTag: v0.1.0 }
+  - { name: ghcr.io/your-org/deploy-dashboard, newTag: v0.1.0 }
+patches:
+  - target: { kind: ConfigMap, name: platform-config }
+    patch: |-
+      - op: replace
+        path: /data/BASE_DOMAIN
+        value: yourdomain.com
+  - target: { kind: Ingress, name: platform }
+    patch: |-
+      - { op: replace, path: /spec/tls/0/hosts/0, value: app.yourdomain.com }
+      - { op: replace, path: /spec/tls/0/hosts/1, value: api.yourdomain.com }
+      - { op: replace, path: /spec/tls/0/hosts/2, value: logs.yourdomain.com }
+      - { op: replace, path: /spec/rules/0/host, value: app.yourdomain.com }
+      - { op: replace, path: /spec/rules/1/host, value: api.yourdomain.com }
+      - { op: replace, path: /spec/rules/2/host, value: logs.yourdomain.com }
+  - target: { kind: Ingress, name: user-sites }
+    patch: |-
+      - { op: replace, path: /spec/tls/0/hosts/0, value: "*.yourdomain.com" }
+      - { op: replace, path: /spec/rules/0/host, value: "*.yourdomain.com" }

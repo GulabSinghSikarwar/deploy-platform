@@ -55,48 +55,48 @@ services:
   #   networks:
   #     - platform
 
-  # build-worker:
-  #   build: ./services/build-worker
-  #   env_file: .env
-  #   depends_on:
-  #     postgres:
-  #       condition: service_healthy
-  #     redis:
-  #       condition: service_healthy
-  #   # Needs a way to run isolated builds. Options: Docker socket (dev only!),
-  #   # rootless Docker, or Kubernetes Jobs later. Never expose the socket in production.
-  #   # volumes:
-  #   #   - /var/run/docker.sock:/var/run/docker.sock
-  #   networks:
-  #     - platform
+  build-worker:
+    build: ./services/build-worker
+    env_file: .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    # Needs a way to run isolated builds. Options: Docker socket (dev only!),
+    # rootless Docker, or Kubernetes Jobs later. Never expose the socket in production.
+    # volumes:
+    #   - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - platform
 
-  # request-handler:
-  #   build: ./services/request-handler
-  #   env_file: .env
-  #   ports:
-  #     - "${REQUEST_HANDLER_PORT}:3001"
-  #   networks:
-  #     - platform
+  request-handler:
+    build: ./services/request-handler
+    env_file: .env
+    ports:
+      - "${REQUEST_HANDLER_PORT}:3001"
+    networks:
+      - platform
 
-  # log-streamer:
-  #   build: ./services/log-streamer
-  #   env_file: .env
-  #   ports:
-  #     - "${LOG_STREAMER_PORT}:3002"
-  #   depends_on:
-  #     redis:
-  #       condition: service_healthy
-  #   networks:
-  #     - platform
+  log-streamer:
+    build: ./services/log-streamer
+    env_file: .env
+    ports:
+      - "${LOG_STREAMER_PORT}:3002"
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - platform
 
-  # dashboard:
-  #   build: ./services/dashboard
-  #   ports:
-  #     - "${DASHBOARD_PORT}:5173"
-  #   depends_on:
-  #     - api
-  #   networks:
-  #     - platform
+  dashboard:
+    build: ./services/dashboard
+    ports:
+      - "${DASHBOARD_PORT}:5173"
+    depends_on:
+      - api
+    networks:
+      - platform
 
 volumes:
   postgres_data:

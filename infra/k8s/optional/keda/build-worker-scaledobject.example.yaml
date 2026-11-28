@@ -1,0 +1,19 @@
+# OPTIONAL. Requires KEDA. Scales build workers on BullMQ queue depth.
+# BullMQ waiting jobs live in the Redis list "bull:<queue-name>:wait".
+# Adjust the queue name to match your code. Not in kustomization.
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: build-worker
+  namespace: deploy-platform
+spec:
+  scaleTargetRef:
+    name: build-worker
+  minReplicaCount: 1
+  maxReplicaCount: 10
+  triggers:
+    - type: redis
+      metadata:
+        address: redis.deploy-platform.svc.cluster.local:6379
+        listName: bull:builds:wait
+        listLength: "3"

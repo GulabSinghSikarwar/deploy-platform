@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: platform-config
+  namespace: deploy-platform
+data:
+  BASE_DOMAIN: "example.com"          # change to your domain
+  REDIS_URL: "redis://redis:6379"
+  R2_BUCKET: "deploy-platform-outputs"
+  BUILD_NAMESPACE: "deploy-builds"
+  BUILD_IMAGE: "ghcr.io/your-org/build-sandbox:latest"
+  BUILD_TIMEOUT_SECONDS: "600"
+  API_PORT: "3000"
+  REQUEST_HANDLER_PORT: "3001"
+  LOG_STREAMER_PORT: "3002"
