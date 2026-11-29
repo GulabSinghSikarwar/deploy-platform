@@ -5,3 +5,6 @@ build/
 repos/
 *.log
 .DS_Store
+
+# Ignore all generated output files
+services/api/outputs/
